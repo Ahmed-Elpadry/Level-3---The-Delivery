@@ -1,0 +1,36 @@
+{
+    "name": "Unity.AI.Generators.IO.Srp",
+    "rootNamespace": "",
+    "references": [
+        "GUID:457756d89b35d2941b3e7b37b4ece6f1"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "!UIELEMENTS_CONTROLS_SPLIT || UIELEMENTS_CONTROLS_PRESENT"
+    ],
+    "versionDefines": [
+        {
+            "name": "com.unity.render-pipelines.high-definition",
+            "expression": "",
+            "define": "HDRP_PRESENT"
+        },
+        {
+            "name": "Unity",
+            "expression": "7000.0.0b1",
+            "define": "UIELEMENTS_CONTROLS_SPLIT"
+        },
+        {
+            "name": "com.unity.modules.uielementscontrols",
+            "expression": "1.0.0",
+            "define": "UIELEMENTS_CONTROLS_PRESENT"
+        }
+    ],
+    "noEngineReferences": false
+}

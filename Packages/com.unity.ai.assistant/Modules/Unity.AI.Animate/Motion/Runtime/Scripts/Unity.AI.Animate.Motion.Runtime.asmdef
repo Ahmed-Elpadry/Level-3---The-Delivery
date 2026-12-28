@@ -1,0 +1,28 @@
+{
+    "name": "Unity.AI.Animate.Motion.Runtime",
+    "rootNamespace": "",
+    "references": [],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_EDITOR",
+        "!UIELEMENTS_CONTROLS_SPLIT || UIELEMENTS_CONTROLS_PRESENT"
+    ],
+    "versionDefines": [
+        {
+            "name": "Unity",
+            "expression": "7000.0.0b1",
+            "define": "UIELEMENTS_CONTROLS_SPLIT"
+        },
+        {
+            "name": "com.unity.modules.uielementscontrols",
+            "expression": "1.0.0",
+            "define": "UIELEMENTS_CONTROLS_PRESENT"
+        }
+    ],
+    "noEngineReferences": false
+}

@@ -1,0 +1,29 @@
+{
+    "name": "Unity.AI.Tracing",
+    "rootNamespace": "Unity.AI.Tracing",
+    "references": [],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "Newtonsoft.Json.dll"
+    ],
+    "autoReferenced": true,
+    "defineConstraints": [
+        "!UIELEMENTS_CONTROLS_SPLIT || UIELEMENTS_CONTROLS_PRESENT"
+    ],
+    "versionDefines": [
+        {
+            "name": "Unity",
+            "expression": "7000.0.0b1",
+            "define": "UIELEMENTS_CONTROLS_SPLIT"
+        },
+        {
+            "name": "com.unity.modules.uielementscontrols",
+            "expression": "1.0.0",
+            "define": "UIELEMENTS_CONTROLS_PRESENT"
+        }
+    ],
+    "noEngineReferences": false
+}

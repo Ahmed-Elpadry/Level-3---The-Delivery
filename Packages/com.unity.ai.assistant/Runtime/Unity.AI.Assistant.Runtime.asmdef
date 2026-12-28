@@ -1,0 +1,33 @@
+{
+    "name": "Unity.AI.Assistant.Runtime",
+    "rootNamespace": "Unity.AI.Assistant",
+    "references": [
+        "Unity.AI.Tracing"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": true,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "System.Runtime.CompilerServices.Unsafe.dll",
+        "Newtonsoft.Json.dll"
+    ],
+    "autoReferenced": true,
+    "defineConstraints": [
+        "UNITY_EDITOR || UNITY_AI_ASSISTANT_RUNTIME",
+        "!UIELEMENTS_CONTROLS_SPLIT || UIELEMENTS_CONTROLS_PRESENT"
+    ],
+    "versionDefines": [
+        {
+            "name": "Unity",
+            "expression": "7000.0.0b1",
+            "define": "UIELEMENTS_CONTROLS_SPLIT"
+        },
+        {
+            "name": "com.unity.modules.uielementscontrols",
+            "expression": "1.0.0",
+            "define": "UIELEMENTS_CONTROLS_PRESENT"
+        }
+    ],
+    "noEngineReferences": false
+}

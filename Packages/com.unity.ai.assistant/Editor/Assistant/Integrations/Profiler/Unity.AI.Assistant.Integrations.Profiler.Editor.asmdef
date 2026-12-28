@@ -1,0 +1,35 @@
+{
+    "name": "Unity.AI.Assistant.Integrations.Profiler.Editor",
+    "rootNamespace": "Unity.AI.Assistant.Integrations.Profiler.Editor",
+    "references": [
+        "Unity.AI.Assistant.Editor",
+        "Unity.AI.Assistant.API.Editor",
+        "Unity.AI.Assistant.Runtime",
+        "Unity.AI.Assistant.Bridge.Editor",
+        "Unity.AI.Assistant.Tools.Editor"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "versionDefines": [
+        {
+            "name": "Unity",
+            "expression": "7000.0.0b1",
+            "define": "UIELEMENTS_CONTROLS_SPLIT"
+        },
+        {
+            "name": "com.unity.modules.uielementscontrols",
+            "expression": "1.0.0",
+            "define": "UIELEMENTS_CONTROLS_PRESENT"
+        }
+    ],
+    "noEngineReferences": false,
+    "defineConstraints": [
+        "!UIELEMENTS_CONTROLS_SPLIT || UIELEMENTS_CONTROLS_PRESENT"
+    ]
+}
