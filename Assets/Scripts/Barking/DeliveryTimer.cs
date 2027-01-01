@@ -1,4 +1,3 @@
-
 using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -17,7 +16,6 @@ public class DeliveryTimer : MonoBehaviour
 
     private float timeLeft;
     private int currentZone = 0;
-    private bool waitingForDeparture;
     private bool finished;
 
     void Start()
@@ -27,11 +25,17 @@ public class DeliveryTimer : MonoBehaviour
         if (gameOverText != null)
             gameOverText.gameObject.SetActive(false);
 
-        if (zones == null || zones.Length == 0)
+        if (zones == null || zones.Length == 0 || System.Array.IndexOf(zones, null) >= 0)
         {
-            Debug.LogError("No delivery zones assigned!");
+            Debug.LogError("DeliveryTimer: assign every delivery zone.", this);
             enabled = false;
+            return;
         }
+
+        for (int i = 0; i < zones.Length; i++)
+            zones[i].SetActiveZone(i == 0);
+
+        ShowTime();
     }
 
     void Update()
@@ -40,53 +44,43 @@ public class DeliveryTimer : MonoBehaviour
 
         ParkingZone zone = zones[currentZone];
 
-        // Truck parked successfully.
         if (zone.IsParked)
         {
-            // Stop permanently at the last zone.
+            // Final delivery: stop the timer for good.
             if (currentZone == zones.Length - 1)
             {
                 finished = true;
 
-                if (timerText != null)
-                    timerText.text = "Delivery Complete!";
-
                 return;
             }
 
-            // Pause timer until the truck leaves.
-            waitingForDeparture = true;
-            return;
-        }
+            // Paused until the truck has completely left this zone.
+            if (zone.IsTruckTouching) return;
 
-        // Truck left the previous zone.
-        if (waitingForDeparture)
-        {
+            zone.SetActiveZone(false);
             currentZone++;
-            waitingForDeparture = false;
+            zones[currentZone].SetActiveZone(true);
         }
 
-        // Continue countdown.
-        timeLeft -= Time.deltaTime;
+        timeLeft = Mathf.Max(0f, timeLeft - Time.deltaTime);
+        ShowTime();
+
+        if (timeLeft <= 0f)
+            GameOver();
+    }
+
+    void ShowTime()
+    {
+        if (timerText == null) return;
 
         int secondsLeft = Mathf.CeilToInt(timeLeft);
-        int minutes = secondsLeft / 60;
-        int seconds = secondsLeft % 60;
-
-        if (timerText != null)
-        {
-            timerText.text = "Time Left: " +
-                minutes.ToString("00") + ":" +
-                seconds.ToString("00");
-        }
-
-        if (timeLeft <= 0)
-            GameOver();
+        timerText.text = $"Time Left: {secondsLeft / 60:00}:{secondsLeft % 60:00}";
     }
 
     void GameOver()
     {
         finished = true;
+        zones[currentZone].SetActiveZone(false);
 
         if (gameOverText != null)
         {

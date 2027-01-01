@@ -36,6 +36,8 @@ namespace Delivery.Parking
 
         public bool IsParked { get; private set; }
         public float Progress { get; private set; }
+        public bool IsActiveZone { get; private set; }
+        public bool IsTruckTouching { get; private set; }
 
         private static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
 
@@ -44,7 +46,7 @@ namespace Delivery.Parking
         private MaterialPropertyBlock block;
         private MeshRenderer fillRenderer;
 
-        private void Start()
+        private void Awake()
         {
             if (truck == null)
                 truck = FindAnyObjectByType<TruckDrivingController>();
@@ -68,29 +70,45 @@ namespace Delivery.Parking
                 return;
             }
 
+            BuildOutline();
+            BuildFill();
+            SetColor(defaultColor);
+            ShowVisuals(false);
+        }
+
+        /// <summary>Only the active zone can be parked in and drives the slider.</summary>
+        public void SetActiveZone(bool active)
+        {
+            IsActiveZone = active;
+            ShowVisuals(active);
+            if (!active) return;
+
             if (progressBar != null)
             {
                 progressBar.minValue = 0f;
                 progressBar.maxValue = 1f;
-                progressBar.value = 0f;
             }
+            ResetParking();
+        }
 
-            BuildOutline();
-            BuildFill();
-            SetColor(defaultColor);
+        private void ShowVisuals(bool visible)
+        {
+            if (line != null) line.enabled = visible;
+            if (fillRenderer != null) fillRenderer.enabled = visible;
         }
 
         private void Update()
         {
-            if (IsParked)
-            {
-                if (!IsInside())
-                    ResetParking();
+            // Inactive zones must not touch the shared slider.
+            if (!IsActiveZone) return;
 
-                return;
-            }
+            bool inside = IsInside(out bool touching);
+            IsTruckTouching = touching;
 
-            if (!IsInside(out bool touching))
+            // Stays parked (and the slider stays full) until the next zone starts.
+            if (IsParked) return;
+
+            if (!inside)
             {
                 ResetProgress();
                 SetColor(touching ? warningColor : defaultColor);
@@ -164,11 +182,6 @@ namespace Delivery.Parking
 
             touching = inside > 0;
             return inside == 4;
-        }
-
-        private bool IsInside()
-        {
-            return IsInside(out _);
         }
 
         private bool IsAligned()
