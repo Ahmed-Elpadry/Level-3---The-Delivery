@@ -1,0 +1,63 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &2016390542377514547
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2131779417046383197}
+  - component: {fileID: 752361720671534188}
+  m_Layer: 0
+  m_Name: DeliveryParkingZone
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2131779417046383197
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2016390542377514547}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -35.985, y: 0.337, z: -33.86}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &752361720671534188
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2016390542377514547}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3907e6e25fa978e4da260caffa00d1fd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Delivery.Parking.ParkingZone
+  truck: {fileID: 0}
+  size: {x: 0.6, y: 1.3}
+  maxAngle: 15
+  allowEitherDirection: 1
+  maxStopSpeed: 0.05
+  holdSeconds: 1.5
+  progressBar: {fileID: 0}
+  lineMaterial: {fileID: 2100000, guid: 9d8e6c0f68672d04fa3030c1c522fb4e, type: 2}
+  fillMaterial: {fileID: 2100000, guid: 8973d43d9812f70419ca1c8ecb836c5d, type: 2}
+  lineWidth: 0.035
+  defaultColor: {r: 0.99034953, g: 1, b: 0, a: 1}
+  warningColor: {r: 1, g: 0.028497443, b: 0, a: 1}
+  stopColor: {r: 0, g: 0.065570354, b: 1, a: 1}
+  parkedColor: {r: 0, g: 1, b: 0, a: 1}
+  onParked:
+    m_PersistentCalls:
+      m_Calls: []

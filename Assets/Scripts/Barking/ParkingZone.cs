@@ -1,8 +1,8 @@
-
 using Delivery.Vehicle;
-using TMPro;
 using UnityEngine;
 using UnityEngine.Events;
+using System;
+using UnityEngine.UI;
 
 namespace Delivery.Parking
 {
@@ -18,10 +18,12 @@ namespace Delivery.Parking
         [SerializeField] private float maxStopSpeed = 0.05f;
         [SerializeField] private float holdSeconds = 1.5f;
 
+        [Header("Progress Bar")]
+        [SerializeField] private Slider progressBar;
+
         [Header("Visuals")]
         [SerializeField] private Material lineMaterial;
         [SerializeField] private Material fillMaterial;
-        [SerializeField] private TMP_Text statusText;
         [SerializeField] private float lineWidth = 0.035f;
 
         [Header("Colors")]
@@ -35,8 +37,7 @@ namespace Delivery.Parking
         public bool IsParked { get; private set; }
         public float Progress { get; private set; }
 
-        private static readonly int BaseColor =
-            Shader.PropertyToID("_BaseColor");
+        private static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
 
         private BoxCollider chassis;
         private LineRenderer line;
@@ -67,62 +68,77 @@ namespace Delivery.Parking
                 return;
             }
 
+            if (progressBar != null)
+            {
+                progressBar.minValue = 0f;
+                progressBar.maxValue = 1f;
+                progressBar.value = 0f;
+            }
+
             BuildOutline();
             BuildFill();
-            SetFeedback(defaultColor, "");
+            SetColor(defaultColor);
         }
 
         private void Update()
         {
-            if (IsParked) return;
+            if (IsParked)
+            {
+                if (!IsInside())
+                    ResetParking();
+
+                return;
+            }
 
             if (!IsInside(out bool touching))
             {
-                Progress = 0f;
-
-                SetFeedback(
-                    touching ? warningColor : defaultColor,
-                    touching ? "Get the whole truck inside" : ""
-                );
-
+                ResetProgress();
+                SetColor(touching ? warningColor : defaultColor);
                 return;
             }
 
             if (!IsAligned())
             {
-                Progress = 0f;
-                SetFeedback(warningColor, "Align the truck");
+                ResetProgress();
+                SetColor(warningColor);
                 return;
             }
 
             if (truck.Body.linearVelocity.magnitude > maxStopSpeed)
             {
-                Progress = 0f;
-                SetFeedback(stopColor, "Stop the truck");
+                ResetProgress();
+                SetColor(stopColor);
                 return;
             }
 
-            Progress += Time.deltaTime / holdSeconds;
-            Progress = Mathf.Clamp01(Progress);
+            Progress = Mathf.Clamp01(Progress + Time.deltaTime / Mathf.Max(0.01f, holdSeconds));
 
-            SetFeedback(
-                stopColor,
-                $"Parking... {Mathf.FloorToInt(Progress * 100)}%"
-            );
+            if (progressBar != null)
+                progressBar.value = Progress;
+
+            SetColor(stopColor);
 
             if (Progress >= 1f)
             {
                 IsParked = true;
-                SetFeedback(parkedColor, "Parked Successfully!");
+                SetColor(parkedColor);
                 onParked?.Invoke();
             }
+        }
+
+        private void ResetProgress()
+        {
+            Progress = 0f;
+
+            if (progressBar != null)
+                progressBar.value = 0f;
         }
 
         public void ResetParking()
         {
             IsParked = false;
-            Progress = 0f;
-            SetFeedback(defaultColor, "");
+            ResetProgress();
+            SetColor(defaultColor);
         }
 
         private bool IsInside(out bool touching)
@@ -134,12 +150,8 @@ namespace Delivery.Parking
             {
                 for (int z = -1; z <= 1; z += 2)
                 {
-                    Vector3 corner = chassis.center +
-                        new Vector3(half.x * x, 0, half.z * z);
-
-                    Vector3 point = transform.InverseTransformPoint(
-                        chassis.transform.TransformPoint(corner)
-                    );
+                    Vector3 corner = chassis.center + new Vector3(half.x * x, 0f, half.z * z);
+                    Vector3 point = transform.InverseTransformPoint(chassis.transform.TransformPoint(corner));
 
                     if (Mathf.Abs(point.x) <= size.x * 0.5f &&
                         Mathf.Abs(point.z) <= size.y * 0.5f &&
@@ -154,12 +166,14 @@ namespace Delivery.Parking
             return inside == 4;
         }
 
+        private bool IsInside()
+        {
+            return IsInside(out _);
+        }
+
         private bool IsAligned()
         {
-            Vector3 direction = Vector3.ProjectOnPlane(
-                truck.transform.forward, transform.up
-            );
-
+            Vector3 direction = Vector3.ProjectOnPlane(truck.transform.forward, transform.up);
             float angle = Vector3.Angle(direction, transform.forward);
 
             if (allowEitherDirection)
@@ -173,19 +187,17 @@ namespace Delivery.Parking
             GameObject obj = new GameObject("Outline");
             obj.transform.SetParent(transform, false);
             obj.transform.localPosition = Vector3.up * 0.015f;
-            obj.transform.localRotation = Quaternion.Euler(-90, 0, 0);
+            obj.transform.localRotation = Quaternion.Euler(-90f, 0f, 0f);
 
             line = obj.AddComponent<LineRenderer>();
             line.useWorldSpace = false;
             line.loop = true;
             line.widthMultiplier = lineWidth;
             line.sharedMaterial = lineMaterial;
-            line.shadowCastingMode =
-                UnityEngine.Rendering.ShadowCastingMode.Off;
+            line.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
 
             float w = size.x * 0.5f;
             float l = size.y * 0.5f;
-
             line.positionCount = 4;
             line.SetPositions(new Vector3[]
             {
@@ -201,20 +213,18 @@ namespace Delivery.Parking
         private void BuildFill()
         {
             GameObject obj = GameObject.CreatePrimitive(PrimitiveType.Quad);
-
             obj.name = "Fill";
             obj.transform.SetParent(transform, false);
             obj.transform.localPosition = Vector3.up * 0.01f;
-            obj.transform.localRotation = Quaternion.Euler(90, 0, 0);
-            obj.transform.localScale = new Vector3(size.x, size.y, 1);
+            obj.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            obj.transform.localScale = new Vector3(size.x, size.y, 1f);
 
             Destroy(obj.GetComponent<Collider>());
-
             fillRenderer = obj.GetComponent<MeshRenderer>();
             fillRenderer.sharedMaterial = fillMaterial;
         }
 
-        private void SetFeedback(Color color, string message)
+        private void SetColor(Color color)
         {
             if (line != null)
             {
@@ -224,25 +234,14 @@ namespace Delivery.Parking
 
             if (fillRenderer != null)
                 fillRenderer.material.SetColor(BaseColor, color);
-
-            if (statusText != null)
-                statusText.text = message;
         }
 
         private void OnDrawGizmos()
         {
             Gizmos.matrix = transform.localToWorldMatrix;
             Gizmos.color = Color.green;
-
-            Gizmos.DrawWireCube(
-                Vector3.up * 0.2f,
-                new Vector3(size.x, 0.4f, size.y)
-            );
-
-            Gizmos.DrawLine(
-                Vector3.zero,
-                Vector3.forward * size.y * 0.5f
-            );
+            Gizmos.DrawWireCube(Vector3.up * 0.2f, new Vector3(size.x, 0.4f, size.y));
+            Gizmos.DrawLine(Vector3.zero, Vector3.forward * size.y * 0.5f);
         }
     }
 }
